@@ -33,9 +33,9 @@ DockDBusInterface *DockDBusInterface::self()
 
 DockDBusInterface::DockDBusInterface(QObject *parent)
     : QObject(parent)
-    , m_dockInterface("com.cutefish.Dock",
+    , m_dockInterface("com.wayfish.Dock",
                     "/Dock",
-                    "com.cutefish.Dock", QDBusConnection::sessionBus())
+                    "com.wayfish.Dock", QDBusConnection::sessionBus())
     , m_leftMargin(0)
     , m_rightMargin(0)
     , m_bottomMargin(0)
@@ -46,7 +46,7 @@ DockDBusInterface::DockDBusInterface(QObject *parent)
         connect(&m_dockInterface, SIGNAL(directionChanged()), this, SLOT(updateMargins()));
         connect(&m_dockInterface, SIGNAL(visibilityChanged()), this, SLOT(updateMargins()));
     } else {
-        QDBusServiceWatcher *watcher = new QDBusServiceWatcher("com.cutefish.Dock",
+        QDBusServiceWatcher *watcher = new QDBusServiceWatcher("com.wayfish.Dock",
                                                                QDBusConnection::sessionBus(),
                                                                QDBusServiceWatcher::WatchForUnregistration,
                                                                this);
