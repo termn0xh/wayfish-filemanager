@@ -11,6 +11,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+option(ENABLE_TRANSLATIONS "Build translations" ON)
+
 find_package(Qt5 COMPONENTS Core DBus Quick LinguistTools REQUIRED)
 # find_package(FishUI REQUIRED)
 
@@ -18,6 +20,7 @@ find_package(KF5KIO)
 find_package(KF5Solid)
 find_package(KF5WindowSystem)
 find_package(KF5Config)
+include(GNUInstallDirs)
 
 qt5_add_dbus_adaptor(DBUS_SOURCES
                      com.cutefish.FileManager.xml
@@ -90,11 +93,15 @@ target_link_libraries(cutefish-filemanager
   # FishUI
 )
 
-file(GLOB TS_FILES translations/*.ts)
-qt5_create_translation(QM_FILES ${TS_FILES})
-add_custom_target(translations DEPENDS ${QM_FILES} SOURCES ${TS_FILES})
-add_dependencies(cutefish-filemanager translations)
+if (ENABLE_TRANSLATIONS AND Qt5_LUPDATE_EXECUTABLE)
+  file(GLOB TS_FILES translations/*.ts)
+  qt5_create_translation(QM_FILES ${TS_FILES})
+  add_custom_target(translations DEPENDS ${QM_FILES} SOURCES ${TS_FILES})
+  add_dependencies(cutefish-filemanager translations)
+endif()
 
 install(TARGETS cutefish-filemanager RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES cutefish-filemanager.desktop DESTINATION "/usr/share/applications")
-install(FILES ${QM_FILES} DESTINATION /usr/share/cutefish-filemanager/translations)
+install(FILES cutefish-filemanager.desktop DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
+if (ENABLE_TRANSLATIONS AND Qt5_LUPDATE_EXECUTABLE)
+  install(FILES ${QM_FILES} DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/cutefish-filemanager/translations)
+endif()
